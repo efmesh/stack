@@ -1,0 +1,46 @@
+# Override for vendor/sonoran/docker-compose.yml (upstream, unmodified). Relative paths here resolve from
+# vendor/sonoran, hence ../../. Configuration only: no Sonoran code or upstream file is changed.
+services:
+  timescaledb:
+    mem_limit: ${TSDB_MEM:-1g}
+    # TimescaleDB phones home (telemetry) unless told not to. No outbound contact from this box.
+    command: ["postgres", "-c", "timescaledb.telemetry_level=off"]
+
+  # Every Sonoran service reads OUR env file (outside vendor/), never vendor/sonoran/.env.
+  # Upstream's per-service blanking (x-no-credentials) still applies on top of it.
+  migrate:
+    env_file: !override [../../.run/sonoran.env]
+  web:
+    env_file: !override [../../.run/sonoran.env]
+    mem_limit: ${SONORAN_WEB_MEM:-512m}
+    volumes:
+      - ../../config/sonoran/nodes.yaml:/stack/config/sonoran/nodes.yaml:ro
+  ingest:
+    # Behind a profile (`--profile sonoran-ingest`), started only together with the cleanup timer
+    # (efmesh-deploy efmesh-sonoran-cleanup.timer). It reads ONLY msh/EFS, the sanitized feed (positions
+    # <= 19 bits, stripped NodeInfo, daily pseudonyms, decoded, opt-outs dropped; README "Sonoran:
+    # sanitized feed", PREFLIGHT P6 option c, owner 12-22). The broker ACL refuses it every raw topic.
+    profiles: ["sonoran-ingest"]
+    env_file: !override [../../.run/sonoran.env]
+    mem_limit: ${SONORAN_INGEST_MEM:-384m}
+    # Reaches our broker as mqtt.efmesh.com (alias on the stack's mqtt network), TLS verified by name, with
+    # the read-only `sonoran` login.
+    networks: [sonoran-internal, mqtt]
+  jobs:
+    env_file: !override [../../.run/sonoran.env]
+    volumes:
+      - ../../config/sonoran/nodes.yaml:/stack/config/sonoran/nodes.yaml:ro
+  rf-ingest:
+    env_file: !override [../../.run/sonoran.env]
+  contrib:
+    env_file: !override [../../.run/sonoran.env]
+  # Not run: third-party image, plain MQTT only (our broker is TLS-only), stores traceroute paths.
+  mesh-graph:
+    profiles: ["mesh-graph"]
+  # Opt-in. Backups outlive the purge (README "Privacy"): if on, BACKUP_KEEP_DAILY=2, WEEKLY=0, and the
+  # festival-end wipe must delete ./backups too.
+  backup:
+    profiles: ["backup"]
+
+networks:
+  mqtt: {}

@@ -1,0 +1,23 @@
+
+# ---- TEST ONLY (local stack; never on the server) ----
+# observer: reads everything, so verify.py can prove what the broker accepted (positive control).
+user observer
+topic read msh/#
+
+# rogue: may write ANY msh topic. Stands in for "traffic that should never reach Sonoran" (PKI DMs,
+# squad channels, other roots): the broker accepts it from this login only, so verify.py can show that the
+# sonoran login is never delivered it while the observer is.
+user rogue
+topic write msh/#
+
+# Fake camp gateway ids for the example camp login (efmesh-broker binds camp logins to their gateway ids).
+user camp-sherwood
+topic write msh/EFT/2/e/MediumFast/!ca5e0001
+topic write msh/EFT/2/e/forest-chat/!ca5e0001
+topic write msh/EFT/2/e/Weather/!ca5e0001
+topic write msh/EFT/2/e/MediumFast/!ca5e0002
+topic write msh/EFT/2/e/forest-chat/!ca5e0002
+topic write msh/EFT/2/e/Weather/!ca5e0002
+topic write msh/EFT/2/e/MediumFast/!ca5e0443
+topic write msh/EFT/2/e/forest-chat/!ca5e0443
+topic write msh/EFT/2/e/Weather/!ca5e0443

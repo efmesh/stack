@@ -1,0 +1,5 @@
+.run/
+.venv-sonoran/
+vendor/sonoran/
+__pycache__/
+node_modules/

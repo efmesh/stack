@@ -1,0 +1,54 @@
+# Local (this Mac) differences. `make up` starts ONLY broker, router, site, organiser and timescaledb from the merged
+# model; ingest, Sonoran ingest/web/jobs and the migration run natively (scripts/native.sh).
+# Every port is published on 127.0.0.1 only, on unusual numbers so nothing collides.
+services:
+  broker:
+    mem_limit: 48m
+    cpus: 0.5
+    ports: !override
+      - "127.0.0.1:18883:8883"
+      - "127.0.0.1:18884:8884"
+      - "127.0.0.1:10443:443"
+  router:
+    mem_limit: 32m
+    environment:
+      CAMP_SNI: camp-mqtt.efmesh.local
+  site:
+    mem_limit: 16m
+  organiser:
+    # Same image, nginx config and read-only/non-root settings as production. Differences: no network at all
+    # (verify talks to it with `docker exec`; nothing on this Mac or the VM can reach it), the export is the
+    # native ingest's .run/internal/organiser (bind, read-only), and the uid/gid is this Mac's user, because
+    # virtiofs shows the bind-mounted files with their macOS owner (heat.json is 0640, the directory 0750).
+    network_mode: none
+    user: "${LOCAL_UID:?run through scripts/lib.sh}:${LOCAL_GID:?run through scripts/lib.sh}"
+    volumes:
+      - ./.run/internal/organiser:/srv/organiser-export:ro
+  timescaledb:
+    # The pg17 tag already on this Mac. The upstream digest pin is a 4 GB pull, deferred to off-hours
+    # (README "Local deviations").
+    image: timescale/timescaledb-ha:pg17
+    mem_limit: 320m
+    cpus: 1.0
+    command:
+      - postgres
+      - -c
+      - timescaledb.telemetry_level=off
+      - -c
+      - shared_buffers=48MB
+      - -c
+      - effective_cache_size=128MB
+      - -c
+      - work_mem=2MB
+      - -c
+      - maintenance_work_mem=16MB
+      - -c
+      - max_connections=40
+      - -c
+      - max_worker_processes=8
+      - -c
+      - timescaledb.max_background_workers=4
+      - -c
+      - max_parallel_workers=0
+    ports:
+      - "127.0.0.1:15432:5432"

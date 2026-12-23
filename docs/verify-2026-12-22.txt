@@ -1,0 +1,64 @@
+sh scripts/run.sh verify
+
+== 1. efmesh-ingest counts the traffic
+PASS ingest stored 303 unique packets from this seed (expected 303)
+PASS ingest deduped 606 gateway copies (expected 606; every node is a gateway)
+PASS ingest dropped 6 opted-out envelopes (OK-to-MQTT bit off)
+PASS no other ingest drops (rate cap, decrypt, root): {}
+PASS ingest has 94 node rows (pseudonymous; this seed: 93 public + 1 exact-position node; opted-out none)
+PASS ingest's finest stored cell is 19 bits (cap 19; the 32-bit node was re-coarsened)
+PASS busy levels via the internal status endpoint: {'Stage A (fake)': 'Busy', 'Stage B (fake)': 'Normal', 'Stage C (fake)': 'Quiet'} (70/20/3 seeded; C under k=5)
+PASS bot 'check' for a seeded node: 200 b'{"heardAgoMin": 1}'
+PASS bot 'check' for an opted-out node: never heard (b'null')
+
+== 2. Sonoran still shows the mesh on its map (sanitized feed only)
+PASS /api/map/nodes places 94 nodes (expected 94: 93 opted-in public nodes + the exact-position node + 0 verify controls; 0 opted-out)
+PASS the map API reports precision_bits {19} for every node (19 bits = ~90 x 65 m cell)
+PASS every map node has a normal-looking !xxxxxxxx id (daily pseudonym)
+PASS map names are the pseudonym's short form or empty (94 distinct)
+PASS gateways in Sonoran: ['!00707562', '!ca5e0001', '!ca5e0002', '!ca5e0443'] (camp gateways keep their id; every public gateway is the one label !00707562 = 'pub')
+PASS every node position in Sonoran is a cell centre at <= 19 bits
+
+== 3. Sonoran reads only msh/EFS, and only ingest writes it
+PASS seed: gateway logins refused on PKI/squad/other root/map: [135, 135, 135, 135], camp PKI: [135]
+PASS control: efgw may publish a public position on msh/EF (PUBACK 0)
+PASS positive control: the test observer received all 5 forbidden topics and the raw control
+PASS sonoran login subscribed to msh/# got no raw topic (non-EFS: [])
+PASS sonoran login got the control as ingest's sanitized copy on msh/EFS/2/e/MediumFast/!00707562 (1 EFS messages)
+PASS nobody but ingest may write msh/EFS: efgw 135, camp 135, sonoran 135 (135 = refused)
+PASS Sonoran DB: 8 distinct upload topics, all msh/EFS (raw: [])
+PASS Sonoran DB packets by channel: [['MediumFast', '95'], ['forest-chat', '93']] (no PKI, no squad)
+
+== 4. The busy file stays internal
+PASS busy.json mode 0o640 in a 0o750 directory (not world-readable)
+PASS busy.json path passes efmesh-ingest's web-root refusal
+PASS public site through the 443 router (cert verified) answers, and serves no busy/stats data on 4 likely paths (leaks: [])
+PASS Sonoran serves no busy data
+PASS no container can see a busy file (site, router, broker, database): []
+PASS status endpoint without / with a wrong token: 401/401
+PASS status endpoint listens on 127.0.0.1 only
+PASS status endpoint is not reachable on the LAN address
+
+== 5. Sonoran's DB: what the sanitized feed lets through (P6 option c)
+PASS no real node or public gateway id from the synthetic data (103 ids) in any id column of Sonoran's DB (100 distinct ids stored): []
+PASS no real id as text in node ids, topics or stored payloads: []
+PASS no real id inside the 188 stored raw packets: []
+PASS no names: real names 0, names other than the pseudonym short form 0, names in payloads 0, hardware model / public key 0
+INFO 93 nodes carry a NodeInfo name, all = the last 4 hex digits of their daily pseudonym
+PASS no text or ciphertext: text packets 0, text bodies 0, unreadable (opaque/PKI) packets 0, stored raw packets that are encrypted 0/188
+PASS only POSITION (3) and NODEINFO (4) stored: ports [3, 4]; telemetry/neighbour/traceroute rows {'device_metrics': '0', 'environment_metrics': '0', 'power_metrics': '0', 'neighbor_metrics': '0', 'traceroute': '0', 'local_stats': '0', 'air_quality_metrics': '0', 'pax_metrics': '0'}
+PASS no position finer than 19 bits: 95 positions, max precision 19; off-grid or > 19 bits: position_metrics 0, node 0 (the 32-bit stock node arrives at 19)
+PASS no opted-out node: Sonoran has 95 positioned nodes = the 95 opted-in ones (the 3 opted-out nodes sent only positions; ingest dropped them, sanitizer forwarded 375)
+PASS Sonoran holds none of the published channel keys (CHANNEL_KEYS = one unused random key)
+
+== 6. Sonoran DB cleanup (24 h, fail closed)
+INFO sonoran-cleanup: cutoff 2026-12-21T21:25:13.638658+00:00; deleted 16 rows (node 1, packet_seen 5, mesh_packet_metrics 5, position_metrics 5); 4 aggregates refreshed
+INFO sonoran-cleanup: ok, stamp <stack>/.run/stamps/sonoran-cleanup.ok
+PASS cleanup exit 0 with 11 aged rows planted; stamp refreshed
+PASS nothing older than 24 h after cleanup (18 hypertables, 4 aggregates, node.last_heard): {}
+PASS cleanup kept every node heard in 24 h (99/99)
+PASS unclassified table: cleanup exit 2, stamp untouched, table named in the ALERT
+PASS stale stamp (3 h): ingest forwarded nothing to Sonoran (cleanup_stale drops +1, EFS messages 0)
+PASS after a clean cleanup run the feed resumes (1 EFS message)
+
+verify: 0 FAIL, 0 GAP
