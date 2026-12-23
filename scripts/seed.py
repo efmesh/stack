@@ -241,6 +241,14 @@ def main() -> int:
                                   + ["!0e5fffff", "!0e5ffffe"]))
     plan["camp_gateways"] = CAMP_GWS + [CAMP_443_GW]
     plan["name_prefix"] = "EF node "
+    # Keep verify's control nodes from earlier runs: they stay in the database until `make down-volumes`,
+    # so a re-seed that forgot them made verify expect too few nodes on the map.
+    prev = RUN / "seed-plan.json"
+    if prev.exists():
+        old = json.loads(prev.read_text())
+        # control_nodes only: verify_controls counts packets since THIS seed's ingest baseline.
+        if "control_nodes" in old:
+            plan["control_nodes"] = old["control_nodes"]
     (RUN / "seed-plan.json").write_text(json.dumps(plan, indent=1))
     print(f"seed: {plan['unique_packets']} unique packets, {plan['sent_total']} envelopes "
           f"({len(plan['public_nodes'])} public nodes, {N_OPTOUT} opted out, 1 exact-position node), "

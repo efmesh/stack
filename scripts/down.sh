@@ -4,5 +4,5 @@
 set -eu
 . "$(dirname "$0")/lib.sh"
 sh "$STACK/scripts/native.sh" stop
-if [ "${1:-}" = "--volumes" ]; then dc down --remove-orphans --volumes; rm -rf "$RUN/ingest" "$RUN/internal"
+if [ "${1:-}" = "--volumes" ]; then dc down --remove-orphans --volumes; rm -rf "$RUN/ingest" "$RUN/internal" "$RUN/seed-plan.json"
 else dc down --remove-orphans; fi

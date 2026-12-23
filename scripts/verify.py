@@ -505,10 +505,10 @@ def organiser_heat() -> None:
     log = RUN / "logs" / "efmesh-ingest.log"
     alerts = [ln for ln in log.read_text(errors="replace").splitlines() if "ALERT heat" in ln] if log.exists() else []
     check(not alerts, f"no heat ALERT in the ingest log: {alerts[-1:]}")
+    # ingest writes heat.json when the first FULLY observed 15-min bucket closes: up to 30 min after start.
+    pid = RUN / "pids" / "efmesh-ingest.pid"
+    age = time.time() - pid.stat().st_mtime if pid.exists() else 1e9
     if not p.exists():
-        # ingest writes heat.json when the first FULLY observed 15-min bucket closes: up to 30 min after start.
-        pid = RUN / "pids" / "efmesh-ingest.pid"
-        age = time.time() - pid.stat().st_mtime if pid.exists() else 1e9
         check(age < 1800, f"heat.json exists (missing; ingest started {age / 60:.0f} min ago, first write is due "
                           "within 30 min of start: rerun verify after that)")
         print("SKIP the rest of section 7 needs heat.json")
@@ -518,9 +518,11 @@ def organiser_heat() -> None:
           f"heat.json mode {oct(st.st_mode & 0o777)} in a {oct(dst.st_mode & 0o777)} directory")
     raw = p.read_bytes()
     h = json.loads(raw)
-    check(h.get("kind") == "efmesh-heat" and h.get("scope") == "organiser-only" and h.get("buckets"),
+    # No buckets yet is fine in the first 30 min (no fully observed bucket has closed); after that it is a failure.
+    check(h.get("kind") == "efmesh-heat" and h.get("scope") == "organiser-only" and (h.get("buckets") or age < 1800),
           f"heat.json is the organiser export (kind {h.get('kind')!r}, scope {h.get('scope')!r}, "
-          f"{len(h.get('buckets') or [])} buckets)")
+          f"{len(h.get('buckets') or [])} buckets" + ("" if h.get("buckets") else
+          f"; none yet, ingest started {age / 60:.0f} min ago: seed again after the next quarter hour and rerun") + ")")
     others = sorted(f for f in os.listdir(d) if f != "heat.json" and not f.startswith(".tmp-"))
     check(not others, f"the organiser export directory holds heat.json only (others: {others})")
     try:
