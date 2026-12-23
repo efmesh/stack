@@ -109,6 +109,8 @@ services:
       - --stages=/etc/efmesh/stages.geojson
       - --busy-json=/var/lib/efmesh/internal/busy.json
       - --stats-json=/var/lib/efmesh/internal/stats.json
+      # Envelopes per DB flush (efmesh-ingest's default 5000); small boxes lower it (efmesh-deploy size profile).
+      - --batch-size=${INGEST_BATCH_SIZE:-5000}
       # Organiser heat export (efmesh-ingest heat.py: aggregates, k >= 5, no ids), 0640, in its OWN volume so the
       # organiser web server never sees the DB, busy.json or stats.json.
       - --heat-json=/var/lib/efmesh/internal/organiser/heat.json

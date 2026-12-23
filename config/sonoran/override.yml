@@ -4,15 +4,44 @@ services:
   timescaledb:
     mem_limit: ${TSDB_MEM:-1g}
     # TimescaleDB phones home (telemetry) unless told not to. No outbound contact from this box.
-    command: ["postgres", "-c", "timescaledb.telemetry_level=off"]
+    # Memory and worker settings come from the server's size profile (efmesh-deploy config/size/*.env). The
+    # defaults are what the image's own timescaledb-tune picks at initdb for the 1g default above on 2 vCPUs,
+    # pinned, so a box gets the same values whatever its CPU count and they no longer depend on initdb time.
+    command:
+      - postgres
+      - -c
+      - timescaledb.telemetry_level=off
+      - -c
+      - shared_buffers=${TSDB_SHARED_BUFFERS:-256MB}
+      - -c
+      - effective_cache_size=${TSDB_EFFECTIVE_CACHE_SIZE:-768MB}
+      - -c
+      - maintenance_work_mem=${TSDB_MAINTENANCE_WORK_MEM:-128MB}
+      - -c
+      - work_mem=${TSDB_WORK_MEM:-16MB}
+      - -c
+      - max_connections=${TSDB_MAX_CONNECTIONS:-25}
+      - -c
+      - max_worker_processes=${TSDB_MAX_WORKER_PROCESSES:-21}
+      - -c
+      - timescaledb.max_background_workers=${TSDB_MAX_BACKGROUND_WORKERS:-16}
+      - -c
+      - max_parallel_workers=${TSDB_MAX_PARALLEL_WORKERS:-2}
+      - -c
+      - max_parallel_workers_per_gather=${TSDB_MAX_PARALLEL_WORKERS_PER_GATHER:-1}
 
   # Every Sonoran service reads OUR env file (outside vendor/), never vendor/sonoran/.env.
   # Upstream's per-service blanking (x-no-credentials) still applies on top of it.
   migrate:
     env_file: !override [../../.run/sonoran.env]
+    # One-shot (alembic). 0 = no cap, upstream's default; small boxes set one (size profile).
+    mem_limit: ${SONORAN_MIGRATE_MEM:-0}
   web:
     env_file: !override [../../.run/sonoran.env]
     mem_limit: ${SONORAN_WEB_MEM:-512m}
+    # Added to upstream's environment (credential blanking untouched). Same value as sonoran.env by default.
+    environment:
+      WEB_WORKERS: ${SONORAN_WEB_WORKERS:-1}
     volumes:
       - ../../config/sonoran/nodes.yaml:/stack/config/sonoran/nodes.yaml:ro
   ingest:
@@ -28,6 +57,10 @@ services:
     networks: [sonoran-internal, mqtt]
   jobs:
     env_file: !override [../../.run/sonoran.env]
+    # Per-job ceilings in MB (Sonoran's jobs supervisor). The default is Sonoran's own default list; a small box
+    # lowers them below its JOBS_MEMORY_LIMIT so a job is stopped alone instead of hitting the container cap.
+    environment:
+      JOBS_MEMORY_LIMITS: ${SONORAN_JOBS_MEMORY_LIMITS:-coverage=800,calibration=400,gaps=400,read-models=400,rf-rollup=250,snapshot=250,activity_heatmap=800}
     volumes:
       - ../../config/sonoran/nodes.yaml:/stack/config/sonoran/nodes.yaml:ro
   rf-ingest:

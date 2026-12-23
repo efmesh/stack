@@ -232,6 +232,12 @@ measured 54/s covers the mean; bursts queue and drain in seconds to minutes. Son
 | Disk | 50 GB SSD: images ~6 GB (TimescaleDB image 4 GB), DB 5-10 GB at 1-day retention, logs capped (Docker json-file 10-20 MB x 3 per service), ingest DB < 1 GB | 25 GB |
 | Network | ~3-5 KB/s mean in, < 100 KB/s bursts; 300 TLS connections | same |
 
+**Size profiles.** Every memory cap above, the TimescaleDB settings (`TSDB_SHARED_BUFFERS`, `TSDB_WORK_MEM`,
+`TSDB_MAX_CONNECTIONS` and the rest in `config/sonoran/override.yml`), Sonoran's `SONORAN_WEB_WORKERS` and
+`SONORAN_JOBS_MEMORY_LIMITS`, and efmesh-ingest's `INGEST_BATCH_SIZE` are compose variables. Their defaults
+here keep the behaviour above. Production sets them per box size (off-season 4 GB or 2 GB, festival 8 GB) in
+efmesh-deploy `config/size/*.env`. Privacy settings are not size variables.
+
 Not measured here: the pinned TimescaleDB image, Sonoran in containers, a sustained (hours-long) load, 300
 real gateway connections, and the `efmesh-ingest` container image (defined in `compose.yml`, not built on this
 Mac to spare the shared VM).
