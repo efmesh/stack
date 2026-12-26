@@ -272,7 +272,8 @@ def main() -> int:
     os.chmod(RUN, 0o755)  # colima bind mounts need traverse; secrets/ itself is 0700
     # Test logins (observer, rogue, the example camp) exist in local mode only.
     for u in LOGINS_8883 + (LOGINS_8883_TEST + LOGINS_CAMP if a.mode == "local" else []):
-        secret_file(u + ".pw")
+        # Logins that go on a radio must fit MQTTConfig.password (31 bytes): 18 bytes -> 24 chars, 144 bits.
+        secret_file(u + ".pw", 18)
     for k in DB_SECRETS:
         secret_file(k.lower() + ".pw")
     secret_file("status.token", 32)
