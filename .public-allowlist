@@ -1,0 +1,5 @@
+# False positives for efmesh-app/scripts/export-public.sh: <path-glob> <rule> <regex>
+# GPL-3.0 licence text ("IN NO EVENT ... WILL ANY COPYRIGHT HOLDER"): legal wording, not a name.
+LICENSE names \bWILL\b
+# Throwaway git identity in a test that builds a temporary repo ("t@localhost"); not the internal identity.
+tests/test_init_organiser.py localhost user\.email=t@localhost
