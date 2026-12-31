@@ -1,5 +1,5 @@
 # EF Mesh stack, local. See README.md.
-.PHONY: up down down-volumes seed verify logs status screenshots init config
+.PHONY: up down down-volumes seed verify logs status screenshots init config chain
 # scripts/lib.sh finds the stack from $0, which is "sh" inside the `sh -c` recipes below: tell it instead.
 export EFMESH_STACK := $(CURDIR)
 
@@ -15,6 +15,8 @@ verify:        ## checks: ingest counts, Sonoran nodes/precision, no squad/PKI, 
 	sh scripts/run.sh verify
 screenshots:   ## headless Sonoran screenshots -> screenshots/
 	sh scripts/run.sh screenshots
+chain:         ## whole chain end to end: EF-setup sim nodes -> mesh -> phone uplink -> broker -> ingest -> Sonoran (chain/README.md)
+	sh chain/run.sh
 logs:          ## tail every log (containers + native)
 	sh scripts/logs.sh
 status:

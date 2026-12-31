@@ -33,6 +33,7 @@ camps via 443 (SNI) ───┘   ^ haproxy :443 ─> site    │      └─ s
 | `config/broker/acl.test` | local test logins only (`observer`, `rogue`, test camp ids) |
 | `compose.local.yml` | this Mac: loopback ports, small limits, cached TimescaleDB image |
 | `scripts/init.py` | certs, random logins, rendered broker config, Sonoran env (idempotent; see below) |
+| `chain/` | `make chain`: the end-to-end test with EF firmware sim nodes set up by efmesh-setup (chain/README.md) |
 | `scripts/` | `up.sh`, `down.sh`, `native.sh`, `seed.py`, `verify.py`, `loadtest.py`, `screenshots.mjs`, `logs.sh` |
 | `screenshots/` | Sonoran with the seeded festival (headless Chromium) |
 
@@ -66,6 +67,8 @@ make up            # containers (load-gated, one at a time, memory-limited) + na
 make seed          # synthetic festival traffic through the broker (efmesh-ingest/tests/synth.py)
 make verify        # PASS/FAIL checks: ingest, Sonoran map, ACL, busy file, Sonoran privacy, 24 h cleanup,
                    #   organiser heat export (section 7; heat.json first appears up to 30 min after ingest starts)
+make chain         # the whole chain with real EF firmware: setup -> mesh -> squad -> phone uplink -> broker ->
+                   #   ingest -> msh/EFS -> Sonoran, plus the negative checks (chain/README.md; ~5 min)
 make screenshots   # headless Sonoran -> screenshots/ (Playwright loaded as a library from PLAYWRIGHT_LIB,
                    #   default $HOME/code/bnb-site/node_modules/playwright: set it to any installed playwright package)
 make logs          # containers + native logs

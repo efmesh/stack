@@ -1,0 +1,74 @@
+PASS [1 setup] A: efmesh-setup check() after planEfSetup: 0 findings ([]), before: ['primary', 'placeholder', 'telemetry']
+PASS [1 setup] B: efmesh-setup check() after planEfSetup: 0 findings ([]), before: ['primary', 'placeholder', 'telemetry']
+PASS [1 setup] C: efmesh-setup check() after planEfSetup: 1 findings (['no-squad']), before: ['primary', 'placeholder', 'telemetry']
+PASS [1 setup] D: efmesh-setup check() after planEfSetup: 1 findings (['no-squad']), before: ['primary', 'placeholder', 'telemetry']
+PASS [1 setup] E: efmesh-setup check() after planEfSetup: 1 findings (['no-squad']), before: ['primary', 'placeholder', 'telemetry']
+PASS [1 setup] O: efmesh-setup check() after planEfSetup: 1 findings (['no-squad']), before: ['primary', 'placeholder', 'telemetry', 'mqtt-optout', 'optout-forest-pos-2']
+PASS [1 setup] G: efmesh-setup check() after planEfSetup: 1 findings (['no-squad']), before: ['primary', 'placeholder', 'telemetry']
+PASS [1 setup] A: MediumFast, hops 3, OK-to-MQTT True, channels [(0, '<blank>', 0, True), (1, 'trail-crew', 32, False), (2, 'forest-chat', 19, True), (3, 'Weather', 0, True)]
+PASS [1 setup] B: MediumFast, hops 3, OK-to-MQTT True, channels [(0, '<blank>', 0, True), (1, 'trail-crew', 32, False), (2, 'forest-chat', 19, True), (3, 'Weather', 0, True)]
+PASS [1 setup] C: MediumFast, hops 3, OK-to-MQTT True, channels [(0, '<blank>', 0, True), (1, 'forest-chat', 19, True), (2, 'Weather', 0, True)]
+PASS [1 setup] D: MediumFast, hops 3, OK-to-MQTT True, channels [(0, '<blank>', 0, True), (1, 'forest-chat', 19, True), (2, 'Weather', 0, True)]
+PASS [1 setup] E: MediumFast, hops 3, OK-to-MQTT True, channels [(0, '<blank>', 0, True), (1, 'forest-chat', 19, True), (2, 'Weather', 0, True)]
+PASS [1 setup] O: MediumFast, hops 3, OK-to-MQTT False, channels [(0, '<blank>', 0, False), (1, 'forest-chat', 0, False), (2, 'Weather', 0, False)]
+PASS [1 setup] G: MediumFast, hops 3, OK-to-MQTT True, channels [(0, '<blank>', 0, True), (1, 'forest-chat', 19, True), (2, 'Weather', 0, True)]
+PASS [1 setup] A: MQTT gateway {'enabled': True, 'proxy': True, 'root': 'msh/EF', 'encryption': True, 'json': False, 'tls': True}
+PASS [1 setup] C: MQTT gateway {'enabled': True, 'proxy': True, 'root': 'msh/EF', 'encryption': True, 'json': False, 'tls': True}
+PASS [1 setup] G: MQTT gateway {'enabled': True, 'proxy': True, 'root': 'msh/EFT', 'encryption': True, 'json': False, 'tls': True}
+PASS [1 setup] O (opted out): MQTT {'enabled': False, 'proxy': False, 'root': 'msh/EF', 'encryption': True, 'json': False, 'tls': True}
+PASS [1 setup] B joined A's squad from A's invite link (squadsFromLink), same name and key
+PASS [2 squad] B's phone has A's EXACT position on the squad channel (2 packets, bits [32])
+PASS [2 squad] A's phone has B's exact position on the squad (2)
+PASS [2 squad] B's phone got A's squad message
+PASS [2 squad] A's phone got B's squad message
+PASS [2 squad] no node outside the squad shows a squad message (C, D, E, O, G)
+PASS [2 squad] no node outside the squad has an exact position of A or B
+PASS [2 DM] B got A's DM (pki_encrypted=True)
+PASS [2 DM] the DM arrived PKI-encrypted (the radios swapped keys through NodeInfo)
+PASS [2 DM] on the air A's DM is PKI ciphertext (1 frames), never readable on another slot
+NOTE [2 DM] stock-app DM on slot 0 (C -> D): delivered True, pki_encrypted=True
+PASS [2 DM] no other phone shows the DM text ([])
+PASS [2 coarse] G (camp, hears only E) has forest-chat positions from ['A', 'B', 'C', 'E'] via E's relay (phones' busy estimate input)
+NOTE [2 coarse] positions G missed: ['D']; E (the only bridge) dropped 3 of its own position rebroadcasts after hearing a duplicate (EF firmware REPEATSCALE): a phone that hears the crowd through one relay sees only part of it
+PASS [2 coarse] every forest-chat position at G is 19 bits [19]; none from O (opted out)
+PASS [2 coarse] B's phone hears 19-bit forest-chat positions from ['A', 'B', 'C', 'D', 'E', 'G'] (want ['A', 'C', 'D', 'E'])
+PASS [2 coarse] D's phone hears 19-bit forest-chat positions from ['A', 'B', 'C', 'D', 'E', 'G'] (want ['A', 'B', 'C', 'E'])
+PASS [2 relay] A's packets reach G only through a relay (hop_limit/hop_start [(2, 3)])
+PASS [2 opt-out] O (opted out, forest-chat position off) put 0 position packets on the air
+PASS [2 primary] no position on the public primary (0)
+NOTE [2 air] deliveries {'same': 920, 'ciphertext': 44, 'carried': 186}; tap frames 251
+PASS [3 uplink] every sharing node's phone uplinked: {'A': 32, 'B': 32, 'C': 32, 'D': 32, 'E': 32, 'G': 25}
+PASS [3 uplink] the opted-out node handed its phone nothing to uplink (0)
+PASS [3 uplink] the firmware handed the phones only public channels (+ PKI DMs), never the squad: ['MediumFast', 'PKI', 'forest-chat']
+PASS [3 uplink] app uplink gates dropped only PKI DMs: {'PKI': 12}
+NOTE [3 uplink] 185 uplinks, 153 relayed packets re-encrypted by the phone (sim correction)
+PASS [3 broker] the camp gateway G published 25 envelopes on msh/EFT with its camp login (port 8884)
+PASS [3 broker] observer saw 185 envelopes on msh/EF (published 185)
+PASS [3 broker] no topic outside msh/EF|EFS public channels reached the broker: []
+PASS [3 broker] no squad name, squad message or squad channel on the broker (0)
+PASS [3 broker] the EF-app DM (squad slot) never reached the broker (0)
+NOTE [3 broker] stock-app DM on slot 0: 0 copies reached the broker on MediumFast (0 = PKI worked; >0 = keys not swapped yet, the firmware fell back to the public primary key and uplinked it)
+PASS [3 broker] every position on the broker is <= 19 bits; no exact coordinates anywhere ([])
+PASS [3 broker] every envelope on msh/EF is ciphertext (encryption on) (0 plaintext)
+PASS [3 broker] positive control: C's forest-chat message reached the broker (6 copies, encrypted)
+NOTE [3 opt-out] O's own packets on the broker (relayed by sharing nodes; NodeInfo/telemetry carry its OK-to-MQTT 0 bit): 0
+PASS [3 ACL] efgw cannot write a squad, PKI, msh/EFS or msh/EFT topic; the camp login cannot write another gateway's id, msh/EF or msh/EFS (observer saw [])
+PASS [4 ingest] ingest stored new packets from the mesh: {'sanitize:forwarded': 36, 'sanitize:drop:dup_copy': 80, 'dup': 153, 'sanitize:drop:port': 69, 'new': 32}
+PASS [4 ingest] ingest removed duplicate gateway copies (several phones uplink the same packet)
+PASS [4 ingest] no decrypt/plaintext/root/rate drops: {}
+PASS [4 ingest] status endpoint knows A: 200 b'{"heardAgoMin": 0}'
+PASS [4 ingest] status endpoint knows C: 200 b'{"heardAgoMin": 0}'
+PASS [4 ingest] status endpoint knows G: 200 b'{"heardAgoMin": 0}'
+PASS [4 ingest] status endpoint: O (opted out) never heard: b'null'
+PASS [4 ingest] finest cell ingest stores: 19 bits (cells come from the trusted camp gateway G's copies)
+NOTE [4 busy] server busy.json: {'Stage A (fake)': 'Quiet', 'Stage B (fake)': 'Quiet', 'Stage C (fake)': 'Quiet'} (5 opted-in nodes in Stage A, seen through the camp gateway; k_min and noise apply)
+PASS [5 sanitized] the sonoran login received 36 envelopes, all on msh/EFS (36 total)
+PASS [5 sanitized] sanitized feed carries only POSITION/NODEINFO, decoded: {3, 4}
+PASS [5 sanitized] sanitized positions: {19} bits
+PASS [5 sanitized] no real node id, gateway id or message text in the sanitized feed ([])
+PASS [5 sanitized] sanitized gateway ids: {'!00707562', '!170de5a3'} (every public gateway = 'pub'; the camp gateway keeps its id)
+PASS [6 Sonoran] Sonoran's map shows the mesh nodes at their 19-bit cell centres: ['A', 'B', 'C', 'D', 'E', 'G'] (want ['A', 'B', 'C', 'D', 'E', 'G']; 36 on the map)
+PASS [6 Sonoran] the opted-out node is not on Sonoran's map
+PASS [6 Sonoran] map ids are pseudonyms, precision 19: [('!31f8944b', 19, '944b'), ('!35c1fd66', 19, 'fd66'), ('!de8f835b', 19, '835b'), ('!752ecea7', 19, 'cea7'), ('!f0415071', 19, None), ('!42090185', 19, '0185')]
+
+65 PASS, 0 FAIL, 7 NOTE
